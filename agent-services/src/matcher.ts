@@ -57,9 +57,16 @@ export function matchOrProvision(claims: IdJagClaims): MatchResult {
     }
   }
 
+  /*
+   * The provider asserted this email; this service never verified it. Keep
+   * it unverified so first-party sign-in and later email matches don't
+   * resolve to this account: otherwise a provider could create an account
+   * for an address before its owner signs up, and keep a delegation into
+   * whatever the owner later stores there.
+   */
   const user = createUser({
     email: claims.email ?? `agent+${sub}@jit.local`,
-    email_verified: Boolean(claims.email_verified),
+    email_verified: false,
     phone_number: claims.phone_number,
     phone_number_verified: claims.phone_number_verified,
     name: claims.name,
