@@ -288,6 +288,8 @@ export type ServiceAssertionClaims = JWTPayload & {
   email?: string;
   email_verified?: boolean;
   amr?: string[];
+  /** The registration's generation when this assertion was issued. */
+  gen?: number;
 };
 
 /**
@@ -307,6 +309,7 @@ export async function signServiceIdJag(input: {
     sub: input.registration.id,
     aud: config.baseUrl,
     jti: `jti_${randomUUID()}`,
+    gen: input.registration.generation,
   };
   if (input.email) payload.email = input.email;
   if (input.emailVerified !== undefined) {

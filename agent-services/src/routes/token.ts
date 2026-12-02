@@ -133,6 +133,14 @@ async function handleJwtBearerGrant(
     );
     return;
   }
+  if ((verified.claims.gen ?? 0) !== registration.generation) {
+    oauthError(
+      res,
+      "invalid_grant",
+      "This identity assertion predates the registration's current state. Use the latest one.",
+    );
+    return;
+  }
 
   const credential = issueAccessTokenForRegistration(registration);
   console.log(

@@ -104,6 +104,12 @@ export class Registration {
   revoked_at?: Date;
   claim?: RegistrationClaim;
   id_jag?: RegistrationIdJag;
+  /**
+   * Stamped into every identity assertion as `gen`. Bumped when the
+   * registration changes hands, so the jwt-bearer grant refuses assertions
+   * issued before that.
+   */
+  generation = 0;
 
   constructor(init: {
     id: string;
@@ -679,6 +685,8 @@ export function completeClaim(
 
   registration.user_id = signedInUser.id;
   registration.claimed_at = new Date();
+  /* Assertions issued before the claim (an anonymous v1) are superseded. */
+  registration.generation += 1;
   /*
    * Keep the claim handle around so the agent's poll can resolve the
    * registration by claim_token after completion. `status === "claimed"`
