@@ -290,10 +290,29 @@ agentAuthRouter.post(config.claimEndpointPath, async (req, res) => {
     return;
   }
   /*
+   * Only an anonymous registration's agent chose the email, so only it may
+   * change it. For service_auth and id_jag step-up the hint names the
+   * account that must confirm, and it's the only wrong-account check on
+   * the /claim page: a different email would let the agent pick who
+   * confirms, and bind the provider identity to that account.
+   */
+  const hint = registration.claim?.attempt?.login_hint;
+  if (
+    registration.kind !== "anonymous" &&
+    hint &&
+    hint.value.toLowerCase() !== parsed.value.email.trim().toLowerCase()
+  ) {
+    res.status(403).json({
+      error: "email_mismatch",
+      message: "The email must match the account this claim was issued for.",
+    });
+    return;
+  }
+  /*
    * Mint a fresh ceremony (new claim_attempt_token + new user_code). The
-   * login_hint is per-attempt — a re-initiation may supply a corrected
-   * email; only the current attempt's view_token and user_code work, and
-   * the /claim page surfaces the current attempt's hint as an advisory.
+   * login_hint is per-attempt — an anonymous re-initiation may supply a
+   * corrected email; only the current attempt's view_token and user_code
+   * work, and the /claim page surfaces the current attempt's hint.
    */
   const fresh = recordClaimAttempt(registration, {
     kind: "email",
