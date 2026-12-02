@@ -82,6 +82,12 @@ export type RegistrationClaim = {
   token_hash: string;
   expires_at: Date;
   attempt?: RegistrationClaimAttempt;
+  /**
+   * Set when the claim grant hands out the post-claim credentials. The
+   * claim_token is single-use from then on; refresh goes through the
+   * returned identity_assertion and the jwt-bearer grant.
+   */
+  redeemed_at?: Date;
 };
 
 /**
