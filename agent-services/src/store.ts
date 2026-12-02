@@ -310,6 +310,12 @@ export function revokeForDelegation(
       r.revoked_at = now;
       /* Drop the claim handle so the surviving claim_token stops resolving. */
       r.claim = undefined;
+      /*
+       * A later step-up or clean match revives this same row (its id is
+       * derived from iss, sub, aud). Retire every assertion issued so far,
+       * so the revoked agent's can't mint tokens again once it does.
+       */
+      r.generation += 1;
       registrationCount += 1;
     }
   }
