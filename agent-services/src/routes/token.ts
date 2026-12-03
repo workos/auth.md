@@ -201,6 +201,26 @@ async function handleClaimGrant(
     return;
   }
 
+  /*
+   * Registration.status reports "claimed" before it looks at the claim
+   * window, so check the window here too: an unredeemed claim_token must not
+   * outlive its advertised claim_token_expires.
+   */
+  if (registration.claim && registration.claim.expires_at.getTime() < Date.now()) {
+    oauthError(res, "expired_token", "The claim window has closed.");
+    return;
+  }
+  if (registration.claim?.redeemed_at) {
+    oauthError(
+      res,
+      "invalid_grant",
+      "This claim_token was already redeemed. Refresh with the identity_assertion (jwt-bearer grant).",
+    );
+    return;
+  }
+  /* Mark before any await so concurrent polls can't both redeem. */
+  if (registration.claim) registration.claim.redeemed_at = new Date();
+
   const credential = issueAccessTokenForRegistration(registration);
   /*
    * Mint a fresh "v2" identity_assertion that reflects the post-claim

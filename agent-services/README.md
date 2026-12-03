@@ -564,7 +564,7 @@ When the ceremony window has closed:
 
 Implementation notes:
 
-- Look up the registration by `sha256(claim_token)`. If absent → `expired_token`. If `status === "expired"` → `expired_token`. If `status !== "claimed"` → `authorization_pending`. If claimed → mint a fresh access_token and a fresh identity_assertion.
+- Look up the registration by `sha256(claim_token)`. If absent → `expired_token`. If `status === "expired"` or the claim window has passed → `expired_token`. If `status !== "claimed"` → `authorization_pending`. If already redeemed → `invalid_grant` (refresh with the returned `identity_assertion` via the jwt-bearer grant). Otherwise mark redeemed and mint a fresh access_token and a fresh identity_assertion.
 - For **anonymous**, on completion the pre-claim access_tokens (from earlier jwt-bearer exchanges) should be **revoked** — the canonical credential is the one returned here. The v2 identity_assertion includes the now-known `email` / `email_verified` claims; the v1 the agent held has neither.
 - For **service_auth**, this is the first time an identity_assertion exists for this registration — the agent uses it for jwt-bearer refreshes once the returned access_token expires.
 - Honor RFC 8628's `interval` — return `{ "error": "slow_down" }` if the agent polls faster than advertised.
